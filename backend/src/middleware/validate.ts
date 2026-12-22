@@ -1,1 +1,25 @@
-aW1wb3J0IHsgTmV4dEZ1bmN0aW9uLCBSZXF1ZXN0LCBSZXNwb25zZSB9IGZyb20gImV4cHJlc3MiOwppbXBvcnQgeyBab2RFcnJvciwgdHlwZSBab2RPYmplY3QgfSBmcm9tICJ6b2QiOwppbXBvcnQgeyBmYWlsIH0gZnJvbSAiLi4vdXRpbHMvcmVzcG9uc2UiOwoKZXhwb3J0IGNvbnN0IHZhbGlkYXRlID0KCShzY2hlbWE6IFpvZE9iamVjdCkgPT4gKHJlcTogUmVxdWVzdCwgcmVzOiBSZXNwb25zZSwgbmV4dDogTmV4dEZ1bmN0aW9uKSA9PiB7CgkJdHJ5IHsKCQkJc2NoZW1hLnBhcnNlKHsKCQkJCWJvZHk6IHJlcS5ib2R5LAoJCQkJcXVlcnk6IHJlcS5xdWVyeSwKCQkJCXBhcmFtczogcmVxLnBhcmFtcywKCQkJfSk7CgkJCXJldHVybiBuZXh0KCk7CgkJfSBjYXRjaCAoZXJyKSB7CgkJCWlmIChlcnIgaW5zdGFuY2VvZiBab2RFcnJvcikgewoJCQkJcmV0dXJuIGZhaWwoCgkJCQkJcmVzLAoJCQkJCSJWYWxpZGF0aW9uIGVycm9yIiwKCQkJCQk0MDAsCgkJCQkJZXJyLmlzc3Vlcy5tYXAoKGUpID0+ICh7IHBhdGg6IGUucGF0aCwgbWVzc2FnZTogZS5tZXNzYWdlIH0pKSwKCQkJCSk7CgkJCX0KCQkJcmV0dXJuIGZhaWwocmVzLCAiVmFsaWRhdGlvbiBlcnJvciIsIDQwMCk7CgkJfQoJfTs=
+import { NextFunction, Request, Response } from "express";
+import { ZodError, type ZodObject } from "zod";
+import { fail } from "../utils/response";
+
+export const validate =
+	(schema: ZodObject) => (req: Request, res: Response, next: NextFunction) => {
+		try {
+			schema.parse({
+				body: req.body,
+				query: req.query,
+				params: req.params,
+			});
+			return next();
+		} catch (err) {
+			if (err instanceof ZodError) {
+				return fail(
+					res,
+					"Validation error",
+					400,
+					err.issues.map((e) => ({ path: e.path, message: e.message })),
+				);
+			}
+			return fail(res, "Validation error", 400);
+		}
+	};
