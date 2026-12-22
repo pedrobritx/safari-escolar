@@ -1,9 +1,9 @@
 import { NextFunction, Request, Response } from "express";
-import { AnyZodObject, ZodError } from "zod";
+import { ZodError, type ZodObject } from "zod";
 import { fail } from "../utils/response";
 
 export const validate =
-	(schema: AnyZodObject) => (req: Request, res: Response, next: NextFunction) => {
+	(schema: ZodObject) => (req: Request, res: Response, next: NextFunction) => {
 		try {
 			schema.parse({
 				body: req.body,
@@ -17,7 +17,7 @@ export const validate =
 					res,
 					"Validation error",
 					400,
-					err.errors.map((e) => ({ path: e.path, message: e.message })),
+					err.issues.map((e) => ({ path: e.path, message: e.message })),
 				);
 			}
 			return fail(res, "Validation error", 400);
